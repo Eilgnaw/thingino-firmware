@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: ghcr.io/themactep/thingino-builder-image:latest
+      options: --user root  # 修复 EACCES 权限报错
 
     steps:
       - name: Checkout repository
@@ -22,7 +23,7 @@ jobs:
 
       - name: Build Thingino firmware
         run: |
-          WORKFLOW=1 PRISTINE=1 CAMERA=${{ inputs.camera }} make
+          FORCE_UNSAFE_CONFIGURE=1 WORKFLOW=1 PRISTINE=1 CAMERA=${{ inputs.camera }} make
 
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
