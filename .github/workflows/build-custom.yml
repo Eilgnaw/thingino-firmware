@@ -1,0 +1,34 @@
+name: Build Custom T20 Firmware
+
+on:
+  workflow_dispatch:
+    inputs:
+      camera:
+        description: 'Camera config name in configs/cameras/'
+        required: true
+        default: 'custom_t20l_sc1245_rtl8189ftv'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/themactep/thingino-builder-image:latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Build Thingino firmware
+        run: |
+          WORKFLOW=1 PRISTINE=1 CAMERA=${{ inputs.camera }} make
+
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: thingino-${{ inputs.camera }}
+          path: |
+            output/${{ inputs.camera }}/images/*.bin
+            output/${{ inputs.camera }}/images/*.img
+          if-no-files-found: warn
